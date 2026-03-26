@@ -1,0 +1,4 @@
+tls:
+  certificates:
+    - certFile: /ssl/certificate.crt
+      keyFile: /ssl/private.key

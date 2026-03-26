@@ -1,0 +1,20 @@
+{
+  "loginPage": {
+    "fast": "Sürətli",
+    "login": "Daxil ol",
+    "secure": " Təhlükəsiz",
+    "loading": "yüklənir...",
+    "remember": "Yadda saxla",
+    "register": "Şirkət yaradın",
+    "noAccount": "Hesabınız yoxdu?",
+    "welcomeToVapserp": "Xoş gəlmisiniz",
+    "enterEmail": "Emailinizi daxil edin",
+    "enterPassword": "Şifrənizi daxil edin",
+    "forgotPassword": "Şifrəni unutmusunuz?",
+    "loginError": "İstifadəçi adı və ya şifrə yanlışdır."
+  },
+  "responsiveBlocker": {
+    "title": "Mobil cihazda bu platformadan istifadə mümkün deyil",
+    "description": "Zəhmət olmasa, platformanı kompüter və ya tablet üzərindən istifadə edin."
+  }
+}

@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: vaps-postgresdb
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vaps
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: vapsDbPass1234
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - vaps-network
+
+  minio:
+    image: minio/minio:latest
+    container_name: vaps-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - vaps-network
+
+volumes:
+  postgres_data:
+    driver: local
+  minio-data:
+    driver: local
+
+networks:
+  vaps-network:
+    driver: bridge

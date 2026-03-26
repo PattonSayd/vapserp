@@ -1,0 +1,137 @@
+{
+  "uid": "api-performance",
+  "title": "API Performance",
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "editable": true,
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "table",
+      "title": "Top 10 Slowest Endpoints by P95 (last 30m)",
+      "id": 1,
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 0},
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {"displayName": "Value", "desc": true}
+        ]
+      },
+      "targets": [
+        {
+          "expr": "topk(10, histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[30m])) by (le, uri, method)) * 1000)",
+          "legendFormat": "{{method}} {{uri}}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {"id": "labelsToFields"},
+        {"id": "organize", "options": {"excludeByName": {"Time": true}}}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ms"}, "overrides": []}
+    },
+    {
+      "type": "table",
+      "title": "Top 10 Slowest Endpoints by Avg Latency (last 30m)",
+      "id": 7,
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 40},
+      "options": {"showHeader": true, "sortBy": [{"displayName": "Value", "desc": true}]},
+      "targets": [
+        {
+          "expr": "topk(10, (sum(rate(http_server_requests_seconds_sum[30m])) by (uri, method) / sum(rate(http_server_requests_seconds_count[30m])) by (uri, method)) * 1000)",
+          "legendFormat": "{{method}} {{uri}}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {"id": "labelsToFields"},
+        {"id": "organize", "options": {"excludeByName": {"Time": true}}}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ms"}, "overrides": []}
+    },
+    {
+      "type": "table",
+      "title": "Top Error Codes (last 30m)",
+      "id": 8,
+      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 50},
+      "options": {"showHeader": true, "sortBy": [{"displayName": "Value", "desc": true}]},
+      "targets": [
+        {
+          "expr": "topk(10, sum(rate(app_exception_total[30m])) by (error_code))",
+          "legendFormat": "{{error_code}}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {"id": "labelsToFields"},
+        {"id": "organize", "options": {"excludeByName": {"Time": true}}}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ops/s"}, "overrides": []}
+    },
+    
+    {
+      "type": "table",
+      "title": "Top 10 Endpoints by Exceptions (last 30m)",
+      "id": 4,
+      "gridPos": {"h": 10, "w": 12, "x": 0, "y": 20},
+      "options": {"showHeader": true, "sortBy": [{"displayName": "Value", "desc": true}]},
+      "targets": [
+        {
+          "expr": "topk(10, sum(rate(app_exception_total[30m])) by (uri, method))",
+          "legendFormat": "{{method}} {{uri}}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {"id": "labelsToFields"},
+        {"id": "organize", "options": {"excludeByName": {"Time": true}}}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ops/s"}, "overrides": []}
+    },
+    {
+      "type": "table",
+      "title": "Top Exception Types (last 30m)",
+      "id": 5,
+      "gridPos": {"h": 10, "w": 12, "x": 12, "y": 20},
+      "options": {"showHeader": true, "sortBy": [{"displayName": "Value", "desc": true}]},
+      "targets": [
+        {
+          "expr": "topk(10, sum(rate(app_exception_total[30m])) by (exception))",
+          "legendFormat": "{{exception}}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {"id": "labelsToFields"},
+        {"id": "organize", "options": {"excludeByName": {"Time": true}}}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ops/s"}, "overrides": []}
+    },
+    {
+      "type": "table",
+      "title": "Top Endpoints by Error Code (last 30m)",
+      "id": 6,
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 30},
+      "options": {"showHeader": true, "sortBy": [{"displayName": "Value", "desc": true}]},
+      "targets": [
+        {
+          "expr": "topk(10, sum(rate(app_exception_total[30m])) by (error_code, uri, method))",
+          "legendFormat": "{{error_code}} {{method}} {{uri}}",
+          "refId": "A",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {"id": "labelsToFields"},
+        {"id": "organize", "options": {"excludeByName": {"Time": true}}}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ops/s"}, "overrides": []}
+    }
+  ]
+}

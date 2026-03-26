@@ -1,0 +1,17 @@
+{
+  "loginPage": {
+    "login": "Log in",
+    "loading": "Loading...",
+    "remember": "Remember me",
+    "register": "Create a company",
+    "enterEmail": "Enter your email",
+    "forgotPassword": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "enterPassword": "Enter your password",
+    "loginError": "Username or password is incorrect."
+  },
+  "responsiveBlocker": {
+    "title": "This platform is not available on mobile devices",
+    "description": "Please use the platform on a computer or tablet for the best experience."
+  }
+}

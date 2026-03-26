@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>API Documentation</title>
+    <script type="module" src="./api-examples/rapidoc-min.js"></script>
+
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #333;
+            min-height: 100vh;
+            min-width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Login box */
+        #login-form {
+            width: 360px;
+            padding: 2rem;
+            background: #444444;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h2 {
+            color: #FF791A;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 0.5rem;
+            color: #bbb;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            background-color: #333;
+            border: 1px solid #555;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            color: #bbb;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            background-color: #333;
+            border: 1px solid #555;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+            color: #bbb;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #FF791A;
+            box-shadow: 0 0 0 3px rgba(255, 121, 26, 0.2);
+        }
+
+        input::placeholder {
+            color: #777;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: #FF791A;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #e66a15;
+        }
+
+        button:disabled {
+            background-color: #666;
+            cursor: not-allowed;
+        }
+
+        #login-msg {
+            color: #ff6b6b;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* RapiDoc full screen */
+        #rapi-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background: white;
+        }
+
+        rapi-doc {
+            height: 100%;
+            width: 100%;
+        }
+
+        a {
+            color: var(--fg3);
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 1.2rem;
+            color: #FF791A;
+            background: rgba(68, 68, 68, 0.85);
+        }
+    </style>
+</head>
+<body>
+<!-- Login Form -->
+<div id="login-form">
+    <h2>API Documentation</h2>
+    <label for="loginType">Login Type</label>
+    <select id="loginType">
+        <option value="tenant" selected>Tenant Login</option>
+        <option value="super-admin">Super Admin</option>
+    </select>
+
+    <label for="tenantPrefix" id="tenantLabel">Tenant</label>
+    <input type="text" id="tenantPrefix" placeholder="Enter tenant" value="hetzner">
+
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="Enter username">
+
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Enter password">
+
+    <button id="login-btn">Login</button>
+    <p id="login-msg"></p>
+</div>
+
+<!-- RapiDoc Container -->
+<div id="rapi-container">
+    <div id="loading-indicator" class="loading">Loading API Documentation...</div>
+    <rapi-doc
+            id="thedoc"
+            render-style="focused"
+            theme="dark"
+            font-size="default"
+            show-method-in-nav-bar="as-colored-block"
+            use-path-in-nav-bar="true"
+            schema-style="table"
+            on-nav-tag-click="expand-collapse"
+            nav-active-item-marker="colored-block"
+            nav-item-spacing="compact"
+            show-components="true"
+            show-header="false">
+
+        <div slot="nav-logo" style="display: flex;align-items: center;justify-content: space-between">
+            <img alt="logo" src="/favicon.ico" style="width:50px;"/>
+            <h2 style="color: #FF791A">VAPS System & ERP</h2>
+        </div>
+
+        <div slot="auth" style="margin: 5px">
+            <button onclick="handleLogout()"
+                    style="width: 150px; background-color: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.2s;">
+                Logout
+            </button>
+        </div>
+
+        <div slot="overview">
+            <div style="display:flex;  padding: 12px 32px; margin: 0;">
+                <div>
+                    <div style="font-weight:700; font-size:32px">🔗 Quick Links</div>
+                    <div style="font-weight:300; font-size:14px; opacity: 0.9;">
+                        <p>Comprehensive documentation for the VAPS ERP system. Navigate through our technical
+                            resources:</p>
+                        <ul>
+                            <li>🛡️ <a href="https://gitlab.vaps.uk/root/vapserp/-/wikis/Home/AuthDocumentation"
+                                      style="text-decoration: none;">Authorization &
+                                Security</a></li>
+                            <li>🦊 <a href="https://gitlab.vaps.uk/root/vapserp/-/wikis/Home/VcsGuidelines"
+                                     style="text-decoration: none;">Version Control
+                                Guidelines</a></li>
+                            <li>🚀 <a href="https://gitlab.vaps.uk/root/vapserp/-/wikis/home/backend"
+                                     style="text-decoration: none;">Backend API (Java
+                                +
+                                Spring Boot)</a>
+                            </li>
+                            <li>🌐 <a href="https://gitlab.vaps.uk/root/vapserp/-/wikis/home/frontend"
+                                     style="text-decoration: none;">Frontend App
+                                (Next.js
+                                + TypeScript)</a>
+                            </li>
+                            <li>📱 <a href="https://gitlab.vaps.uk/root/vapserp/-/wikis/home/mobile"
+                                     style="text-decoration: none;">Mobile App
+                                (Flutter)</a></li>
+                            <li>🗄️ <a href="https://gitlab.vaps.uk/root/vapserp/-/wikis/Home/Sql"
+                                      style="text-decoration: none;">Database Schema &
+                                Views</a></li>
+                            <li>🆘 <a href="https://gitlab.vaps.uk/root/vapserp/-/wikis/home/errors"
+                                     style="text-decoration: none;">Error Codes &
+                                Troubleshooting</a></li>
+                            <li>©️ <a href="https://gitlab.vaps.uk/root/vapserp/-/wikis/Home/Backend/ApiDocumentation"
+                                      style="text-decoration: none;">Models Documentation</a></li>
+                        </ul>
+                        <p>Click any section above to access detailed documentation</p>
+                        Toggle theme :
+                        <button style="background: none; border: none; color: var(--fg3);"
+                                onclick="toggleTheme()" id="themeBtn">⏾
+                        </button>
+                        <br>
+                        Font Size :
+                        <div style="display: flex;gap: 2px">
+                            <button style="background: none; border: none; color: var(--fg3);"
+                                    onclick="setFontSize('default')">Default
+                            </button>
+                            <button style="background: none; border: none;color: var(--fg3);"
+                                    onclick="setFontSize('large')">Large
+                            </button>
+                            <button style="background: none; border: none; color: var(--fg3);"
+                                    onclick="setFontSize('largest')">Largest
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div style="flex:1"></div>
+            </div>
+        </div>
+    </rapi-doc>
+</div>
+
+<script>
+
+    function toggleTheme() {
+        const docEl = document.getElementById('thedoc');
+        const btn = document.getElementById('themeBtn');
+        const currentTheme = docEl.getAttribute('theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+        docEl.setAttribute('theme', newTheme);
+        btn.textContent = newTheme === 'dark' ? '⏾' : '☀';
+
+        return newTheme;
+    }
+
+    function setFontSize(fontsize) {
+        const docEl = document.getElementById('thedoc');
+        docEl.setAttribute('font-size', fontsize);
+        return "";
+    }
+
+    function handleLogout() {
+        const loginForm = document.getElementById('login-form');
+        const rapiContainer = document.getElementById('rapi-container');
+        const loginMsg = document.getElementById('login-msg');
+        const docEl = document.getElementById('thedoc');
+
+        localStorage.removeItem('apiToken');
+        localStorage.removeItem('isAdmin');
+        loginForm.style.display = 'block';
+        rapiContainer.style.display = 'none';
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        loginMsg.textContent = '';
+
+        if (docEl.setApiKey) {
+            try {
+                docEl.setApiKey('bearerAuth', '');
+                window.location.reload();
+            } catch (e) {
+                console.log('API key already cleared');
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+
+        const currentHost = window.location.origin;
+        const loginForm = document.getElementById('login-form');
+        const loginType = document.getElementById('loginType');
+        const loginBtn = document.getElementById('login-btn');
+        const loginMsg = document.getElementById('login-msg');
+        const rapiContainer = document.getElementById('rapi-container');
+        const docEl = document.getElementById('thedoc');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        docEl.setAttribute("default-api-server", currentHost);
+
+        let specUrl = '';
+        if (localStorage.getItem('apiToken') && localStorage.getItem('isAdmin') === 'true') {
+            specUrl = '/v3/api-docs/super-admin';
+            loadMergedSpec(specUrl).then(spec => {
+                docEl.loadSpec(spec);
+            });
+        } else if (localStorage.getItem('apiToken') && localStorage.getItem('isAdmin') === 'false') {
+            specUrl = '/v3/api-docs/tenant';
+            loadMergedSpec(specUrl).then(spec => {
+                docEl.loadSpec(spec);
+            });
+        } else {
+            console.error('No API token found, cannot load spec');
+        }
+
+
+        let isSpecLoaded = false;
+        let pendingToken = null;
+
+        // Wait until <rapi-doc> is defined
+        await customElements.whenDefined('rapi-doc');
+
+        // Function to safely set API key
+        const setApiKeySafely = (token) => {
+            if (isSpecLoaded && docEl.setApiKey) {
+                try {
+                    docEl.setApiKey('bearerAuth', token);
+                    console.log('API key set successfully');
+                } catch (error) {
+                    console.error('Failed to set API key:', error);
+                    // Fallback: try setting it directly on the element
+                    setTimeout(() => {
+                        try {
+                            docEl.setApiKey('bearerAuth', token);
+                        } catch (e) {
+                            console.error('Fallback API key setting also failed:', e);
+                        }
+                    }, 1000);
+                }
+            } else {
+                pendingToken = token;
+                console.log('Spec not loaded yet, token will be set when ready');
+            }
+        };
+
+        async function loadMergedSpec(specUrl) {
+            const baseSpec = await fetch(specUrl).then(r => r.json());
+            const examples = await fetch('/api-examples/examples.json').then(r => r.json());
+
+            const defaultExamples = {
+                "basic": {
+                    "summary": "Get all without filter",
+                    "value": {
+                        "page": 0,
+                        "size": 10
+                    }
+                },
+                "filtered": {
+                    "summary": "Get all with filter",
+                    "value": {
+                        "globalOperator": "AND",
+                        "filters": [
+                            {
+                                "column": "name",
+                                "value": "A",
+                                "operator": "LIKE"
+                            }
+                        ],
+                        "page": 0,
+                        "size": 10,
+                        "sort": "string"
+                    }
+                }
+            };
+
+            Object.keys(examples).forEach(path => {
+                if (baseSpec.paths[path]) {
+                    Object.keys(examples[path]).forEach(method => {
+                        const operation = baseSpec.paths[path][method];
+                        if (operation?.requestBody?.content) {
+                            Object.keys(operation.requestBody.content).forEach(contentType => {
+                                operation.requestBody.content[contentType].examples =
+                                    examples[path][method].examples;
+                            });
+                        }
+                    });
+                }
+            });
+
+            // Add all ending list POST endpoints defaultExamples
+            Object.keys(baseSpec.paths).forEach(path => {
+                if (path.endsWith('/list')) {
+                    const postOp = baseSpec.paths[path]?.post;
+                    if (postOp?.requestBody?.content) {
+                        Object.keys(postOp.requestBody.content).forEach(contentType => {
+                            postOp.requestBody.content[contentType].examples =
+                                postOp.requestBody.content[contentType].examples || defaultExamples;
+                        });
+                    }
+                }
+            });
+
+            return baseSpec;
+        }
+
+        // Listen for spec-loaded event
+        docEl.addEventListener('spec-loaded', () => {
+            console.log('OpenAPI spec loaded successfully');
+            isSpecLoaded = true;
+            loadingIndicator.style.display = 'none';
+            docEl.style.display = 'block';
+
+            // Set pending token if any
+            if (pendingToken) {
+                setApiKeySafely(pendingToken);
+                pendingToken = null;
+            }
+        });
+
+        // Handle spec loading errors
+        docEl.addEventListener('spec-load-error', (event) => {
+            console.error('Failed to load OpenAPI spec:', event.detail);
+            loadingIndicator.innerHTML = 'Failed to load API documentation. Please check if the server is running.';
+        });
+
+        // Check for saved token
+        const savedToken = localStorage.getItem('apiToken');
+        if (savedToken) {
+            loginForm.style.display = 'none';
+            rapiContainer.style.display = 'block';
+            setApiKeySafely(savedToken);
+        }
+
+        let loginUrl = '/api/auth/login';
+
+        loginType.addEventListener('change', (e) => {
+            const tenantPrefix = document.getElementById('tenantPrefix');
+            const tenantLabel = document.getElementById('tenantLabel');
+            if (e.target.value === 'super-admin') {
+                tenantPrefix.style.display = 'none';
+                tenantLabel.style.display = 'none';
+                loginUrl = '/api/super-admin/login';
+            } else {
+                tenantPrefix.style.display = 'block';
+                tenantLabel.style.display = 'block';
+                loginUrl = '/api/auth/login';
+            }
+        });
+
+        // Handle login
+        loginBtn.addEventListener('click', async () => {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const tenantPrefix = document.getElementById('tenantPrefix').value.trim();
+            const loginType = document.getElementById('loginType').value.trim();
+
+            if (!username || !password) {
+                loginMsg.textContent = 'Please fill in all fields!';
+                return;
+            }
+
+            let body = '';
+
+            if (loginType === 'tenant' && !tenantPrefix) {
+                loginMsg.textContent = 'Please enter tenant prefix!';
+                return;
+            }
+
+            if (loginType === 'super-admin') {
+                body = JSON.stringify({
+                    username,
+                    password
+                });
+            } else {
+                body = JSON.stringify({
+                    tenantPrefix,
+                    username,
+                    password
+                });
+            }
+
+            loginMsg.textContent = '';
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logging in...';
+
+            try {
+                const res = await fetch(loginUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: body
+                });
+
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    loginMsg.textContent = `Login failed: ${res.status} ${res.statusText}`;
+                    console.error('Login error:', errorText);
+                    return;
+                }
+
+                const data = await res.json();
+                if (!data.data || !data.data.token) {
+                    loginMsg.textContent = 'Invalid response format!';
+                    return;
+                }
+
+                const token = data.data.token;
+                // Save to localStorage
+                localStorage.setItem('apiToken', token);
+                localStorage.setItem('isAdmin', loginType === 'super-admin' ? 'true' : 'false');
+
+                // Hide login form and show documentation
+                loginForm.style.display = 'none';
+                rapiContainer.style.display = 'block';
+
+                loadMergedSpec(loginType === 'super-admin' ? '/v3/api-docs/super-admin' : '/v3/api-docs/tenant')
+                    .then(spec => {
+                        docEl.loadSpec(spec);
+                    });
+                // Set API key
+                setApiKeySafely(token);
+
+            } catch (err) {
+                console.error('Login error:', err);
+                loginMsg.textContent = 'Network error during login!';
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Login';
+            }
+        });
+
+        // Handle Enter key in form fields
+        ['tenantPrefix', 'username', 'password'].forEach(id => {
+            document.getElementById(id).addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+        });
+
+    });
+</script>
+</body>
+</html>

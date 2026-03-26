@@ -1,0 +1,64 @@
+# Gradle
+.gradle
+build/
+!build.gradle.kts
+!settings.gradle.kts
+
+# IDE and editor files
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Logs
+*.log
+logs
+app.log
+
+# Environment files
+.env
+.env.local
+.env.development
+.env.test
+
+# Temporary files
+tmp
+temp
+*.tmp
+
+# Cache
+.cache
+
+# Local testing
+docker-compose-localdb.yml
+
+# Documentation
+README.md
+docs/
+
+# Test results
+test-results/
+reports/
+
+# Local scripts
+local/
+scripts/
+
+# Backup files
+*.bak
+*.backup

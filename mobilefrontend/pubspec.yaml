@@ -1,0 +1,123 @@
+name: vaps_erp
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Logging
+  sentry_flutter: ^9.1.0
+  pretty_dio_logger: ^1.4.0
+
+  #apis
+  dio: ^5.9.0
+
+  # Persistence
+  shared_preferences: ^2.5.3
+  flutter_secure_storage: ^9.2.4
+
+
+  # State management
+  flutter_riverpod: ^3.0.3
+
+  # Routing
+  auto_route: ^10.1.0+1
+
+  # UI
+  ui_library:
+    path: packages/ui_library
+  flutter_native_splash: ^2.4.6
+  fluentui_system_icons: ^1.1.273
+  flutter_colorpicker: ^1.1.0
+  animations: ^2.0.11
+  mobile_scanner: ^7.0.1
+  fl_chart: ^1.1.1
+  flutter_animate: ^4.5.2
+
+
+
+  # Utility
+  json_annotation: ^4.9.0
+  freezed_annotation: ^3.1.0
+  riverpod_annotation: ^3.0.3
+  clock: ^1.1.2
+  stack_trace: ^1.12.1
+  meta: ^1.16.0
+  intl: ^0.20.2
+  package_info_plus: ^8.3.0
+  flutter_svg: ^2.2.0
+  intl_utils: ^2.8.11
+  equatable: ^2.0.7
+  collection: ^1.19.1
+  
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.5.4
+  freezed: ^3.1.0
+  json_serializable: ^6.9.5
+  riverpod_generator: ^3.0.3
+  riverpod_lint: ^3.0.3
+  auto_route_generator: ^10.2.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    # fonts
+    - assets/fonts/
+
+  fonts:
+    - family: OpenSans
+      fonts:
+        - asset: assets/fonts/OpenSans-VariableFont_wdth,wght.ttf
+    - family: Lato
+      fonts:
+        - asset: assets/fonts/Lato-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Lato-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Lato-Black.ttf
+          weight: 900
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-VariableFont_wdth,wght.ttf
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-VariableFont_wght.ttf
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-VariableFont_wdth,wght.ttf
+    - family: ModuleCard
+      fonts:
+        - asset: assets/module/ModuleCard.ttf
+      
+
+     
+workspace:
+  - packages/ui_library
+ 
+flutter_intl:
+  enabled: true
+
+# https://docs.sentry.io/platforms/flutter/upload-debug/#available-configuration-fields
+sentry:
+  upload_debug_symbols: true
+  upload_source_maps: false
+  upload_sources: false
+  # project: vaps_erp
+  # org: vaps_erp
+  wait_for_processing: true
+  log_level: error # possible values: trace, debug, info, warn, error
+  commits: auto
+  ignore_missing: true

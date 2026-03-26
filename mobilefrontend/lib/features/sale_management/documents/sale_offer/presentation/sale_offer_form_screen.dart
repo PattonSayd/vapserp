@@ -1,0 +1,473 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ui_library/ui_library.dart';
+import 'package:vaps_erp/core/theme/extensions/module_icon_colors_extension.dart';
+import 'package:vaps_erp/features/documents/batch_number/batch_number_picker_field.dart';
+
+import 'package:vaps_erp/features/documents/components/botton_summery_rows.dart';
+import 'package:vaps_erp/features/documents/components/color_and_size_picker_field.dart';
+import 'package:vaps_erp/features/documents/components/number_form_field.dart';
+import 'package:vaps_erp/features/documents/components/proiduct_discount_field.dart';
+import 'package:vaps_erp/features/documents/components/toggle_details_tile.dart';
+import 'package:vaps_erp/features/documents/count_per_warehouse/data/count_per_warehouse_param.dart';
+import 'package:vaps_erp/features/documents/projects/project_picker_field.dart';
+import 'package:vaps_erp/features/documents/responsibility_center/repsonsibility_center_picker_filed.dart';
+
+import 'package:vaps_erp/features/sale_management/documents/sale_offer/presentation/provider/sale_offer_form_controller.dart';
+import 'package:vaps_erp/features/sale_management/documents/sale_waybill/presentation/sale_waybill_form_screen.dart';
+import 'package:vaps_erp/features/sale_management/documents/sale_waybill/presentation/sale_waybill_main_screen.dart';
+import 'package:vaps_erp/features/products/presentation/components/product_picker_field.dart';
+import 'package:vaps_erp/features/shared/rounded_buttons.dart';
+import 'package:vaps_erp/features/warehouses/presentation/warehouse_picker_field.dart';
+
+@RoutePage()
+class SaleOfferFormScreen extends ConsumerStatefulWidget
+    implements AutoRouteWrapper {
+  const SaleOfferFormScreen({
+    super.key,
+    required this.state,
+    this.qtyReadOnly = false,
+    this.warnAccepted = false,
+  });
+
+  final SaleOfferFormState state;
+  final bool qtyReadOnly;
+  final bool warnAccepted;
+
+  @override
+  Widget wrappedRoute(BuildContext context) {
+    return ProviderScope(
+      overrides: [
+        saleOfferFormControllerProvider.overrideWith(
+          () => SaleOfferFormController(initValue: state),
+        ),
+      ],
+      child: this,
+    );
+  }
+
+  @override
+  ConsumerState<SaleOfferFormScreen> createState() =>
+      _SaleOfferFormsScreenState();
+}
+
+class _SaleOfferFormsScreenState extends ConsumerState<SaleOfferFormScreen> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final _displayExtraInputs = ValueNotifier<bool>(false);
+  late final TextEditingController _qtyController;
+
+  @override
+  initState() {
+    _qtyController = TextEditingController(
+      text: widget.state.qtyCount.toString(),
+    );
+    super.initState();
+  }
+
+  SaleOfferFormState get _currState =>
+      ref.read(saleOfferFormControllerProvider);
+
+  SaleOfferFormController get _notifier =>
+      ref.read(saleOfferFormControllerProvider.notifier);
+
+  @override
+  void dispose() {
+    _qtyController.dispose();
+    _displayExtraInputs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    ref.listen(
+      saleOfferFormControllerProvider.select((s) => s.selectedUnit),
+      (prev, next) => _qtyController.text = '0',
+    );
+
+    return Unfocus(
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: theme.secondaryHeaderColor,
+          automaticallyImplyLeading: false,
+          centerTitle: true,
+          leading: const CloseIconButton(),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 26),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Consumer(
+                    builder: (_, WidgetRef ref, __) {
+                      final unitCode = ref.watch(
+                        saleOfferFormControllerProvider.select(
+                          (state) => state.selectedUnit.unitCode,
+                        ),
+                      );
+
+                      final totalQty = _currState.divideBalanceByCoef;
+                      return DecimalText(
+                        totalQty,
+                        builder: (context, text) => Text(
+                          '$text $unitCode',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.shopping_basket_outlined,
+                        size: 16,
+                        color: theme.extension<BrandColors>()!.green.darken(10),
+                      ),
+                      const SizedBox(width: 4),
+                      Consumer(
+                        builder: (_, WidgetRef ref, __) {
+                          ref.watch(
+                            saleOfferFormControllerProvider.select(
+                              (state) => state.selectedUnit,
+                            ),
+                          );
+
+                          final addedQty = _currState.divideAddedQtyByCoef;
+                          return DecimalText(
+                            addedQty,
+                            builder: (conxtext, text) {
+                              return Text(
+                                text,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: .6,
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+          title: Text(
+            'Product',
+            style: TextStyle(color: theme.colorScheme.onSurface),
+          ),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            children: [
+              Center(
+                child: WindowsConstrainedLayout(
+                  child: Form(
+                    key: _formKey,
+                    child: SurfaceContainer(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ProductPickerField(
+                            enable: false,
+                            initialValue: _currState.product,
+                            onChanged: (_) {},
+                          ),
+                          _buildProductUnitField(),
+                          _buildQuantityField(),
+                          _buildPriceField(),
+                          _buildDiscountField(),
+                          if (_currState.product.partialNumberTracking)
+                            BatchNumberPickerField(
+                              initialValue: _currState.batch,
+                              onChanged: _notifier.setBatch,
+                            ),
+                          if (_currState.product.isColorAndSizeTracking)
+                            _buildColorAndSizeField()
+                          else if (_currState.product.trackingByColor)
+                            _buildColorField()
+                          else if (_currState.product.trackingBySize)
+                            _buildSizeField(),
+                          const SizedBox(height: 8),
+                          ToggleDetailsTile(_displayExtraInputs),
+                          _buildDetailFields(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: BottomSummoryRowsContainer(
+          bottomButton: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+            child: FilledButton(
+              onPressed: () {
+                if (_formKey.currentState?.validate() ?? false) {
+                  return switch (widget.state == _currState) {
+                    false => context.pop<SaleOfferFormState>(
+                      _currState,
+                    ),
+                    _ => context.pop(),
+                  };
+                }
+              },
+              child: const Text('Apply'),
+            ),
+          ),
+          child: Consumer(
+            builder: (_, WidgetRef ref, __) {
+              final state = ref.watch(
+                saleOfferFormControllerProvider,
+              );
+              final subtotal = state.subTotal;
+              final discountAmount = state.discountAmount;
+              final totalTaxAmount = state.totalTaxAmount;
+              final netAmount = state.netAmount;
+
+              return BottomSummeryRows(
+                subtotal: subtotal,
+                discountAmount: discountAmount,
+                totalTaxAmount: totalTaxAmount,
+                netAmount: netAmount,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildColorAndSizeField() {
+    return Consumer(
+      builder: (_, WidgetRef ref, __) {
+        final merged = ref.watch(
+          saleOfferFormControllerProvider.select(
+            (state) => [...?state.colors, ...?state.sizes],
+          ),
+        );
+
+        ref.watch(
+          saleOfferFormControllerProvider.select(
+            (state) => state.selectedUnit,
+          ),
+        );
+
+        return ColorAndSizePickerField(
+          initialValue: merged,
+          policy: _currState.policyValue,
+          queryParam: CountPerWarehouseParam(
+            stockId: _currState.product.id,
+            warehouseId: _currState.warehouse.id,
+          ),
+          unitCoefficient: _currState.selectedUnit.coefficient!,
+          onChanged: (s) {
+            _notifier.setColorAndSize(s);
+            _qtyController.text = _currState.qtyCount.toString();
+          },
+        );
+      },
+    );
+  }
+
+  Consumer _buildColorField() {
+    return Consumer(
+      builder: (_, WidgetRef ref, __) {
+        final colors = ref.watch(
+          saleOfferFormControllerProvider.select(
+            (state) => state.colors,
+          ),
+        );
+
+        ref.watch(
+          saleOfferFormControllerProvider.select(
+            (state) => state.selectedUnit,
+          ),
+        );
+
+        return ColorsPickerField(
+          initialValue: colors,
+          policy: _currState.policyValue,
+          queryParam: CountPerWarehouseParam(
+            stockId: _currState.product.id,
+            warehouseId: _currState.warehouse.id,
+          ),
+          unitCoefficient: _currState.selectedUnit.coefficient!,
+          onChanged: (e) {
+            _notifier.setColor(e);
+            _qtyController.text = _currState.qtyCount.toString();
+          },
+        );
+      },
+    );
+  }
+
+  Consumer _buildSizeField() {
+    return Consumer(
+      builder: (_, WidgetRef ref, __) {
+        final sizes = ref.watch(
+          saleOfferFormControllerProvider.select(
+            (state) => state.sizes,
+          ),
+        );
+
+        ref.watch(
+          saleOfferFormControllerProvider.select(
+            (state) => state.selectedUnit,
+          ),
+        );
+
+        return SizesPickerField(
+          initialValue: sizes,
+          policy: _currState.policyValue,
+          queryParam: CountPerWarehouseParam(
+            stockId: _currState.product.id,
+            warehouseId: _currState.warehouse.id,
+          ),
+          unitCoefficient: _currState.selectedUnit.coefficient!,
+          onChanged: (e) {
+            _notifier.setSize(e);
+            _qtyController.text = _currState.qtyCount.toString();
+          },
+        );
+      },
+    );
+  }
+
+  ValueListenableBuilder<bool> _buildDetailFields() {
+    return ValueListenableBuilder(
+      valueListenable: _displayExtraInputs,
+      builder: (context, value, child) {
+        return AnimatedExpanded(
+          expand: value,
+          child: Column(
+            children: [
+              AutoTextField(
+                initialValue: _currState.comment,
+                useClearAction: true,
+                decoration: const InputDecoration(labelText: 'Comment'),
+                onChanged: _notifier.setComment,
+              ),
+              WarehousePickerField(
+                initialValue: _currState.warehouse,
+                onChanged: (_) {},
+                enabled: false,
+              ),
+              ProjectPickerField(
+                initialValue: _currState.project,
+                onChanged: _notifier.setProject,
+              ),
+              ResponsibilityCenterPickerField(
+                initialValue: _currState.respCenter,
+                onChanged: _notifier.setRespCenter,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPriceField() {
+    return Consumer(
+      builder: (context, ref, child) {
+        ref.watch(
+          saleOfferFormControllerProvider.select(
+            (state) => state.selectedUnit,
+          ),
+        );
+
+        final selectedPrice = ref.read(
+          saleOfferFormControllerProvider.select(
+            (state) => state.selectedPrice,
+          ),
+        );
+
+        return NumberFormField(
+          initialValue: selectedPrice,
+          decoration: const InputDecoration(labelText: 'Price'),
+          useClearAction: true,
+          onChanged: _notifier.setPrice,
+          validator: (value) {
+            if (value?.trim().isEmpty == true) return 'Required field';
+            return null;
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildQuantityField() {
+    return NumberFormField(
+      controller: _qtyController,
+      allowDecimal: _currState.allowDecimal,
+      onChanged: (value) async {
+        _notifier.setQuantity(value);
+      },
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) {
+          return 'Required field';
+        }
+        final qty = num.tryParse(value.replaceAll(',', '')) ?? 0;
+        if (qty <= 0) {
+          return 'Quantity must be greater than zero';
+        }
+        return null;
+      },
+      readOnly: widget.qtyReadOnly,
+      decoration: const InputDecoration(
+        labelText: 'Quantity',
+      ),
+    );
+  }
+
+  Widget _buildProductUnitField() {
+    return Consumer(
+      builder: (_, WidgetRef ref, __) {
+        final selectUnit = ref.watch(
+          saleOfferFormControllerProvider.select(
+            (state) => state.selectedUnit,
+          ),
+        );
+        return ProductUnitPickerField(
+          initialValue: selectUnit,
+          onChanged: _notifier.setUnit,
+          units: _currState.product.units,
+        );
+      },
+    );
+  }
+
+  Widget _buildDiscountField() {
+    final subTotal = ref.watch(
+      saleOfferFormControllerProvider.select(
+        (state) => state.subTotal,
+      ),
+    );
+
+    return ProductDiscountField(
+      discountType: _currState.discountType,
+      discountValue: _currState.discountValue,
+      subTotal: subTotal,
+      onTypeChanged: (value) {
+        _notifier.setDiscountType(value);
+      },
+      onValueChanged: (value) {
+        _notifier.setDiscountValue(value);
+      },
+    );
+  }
+}

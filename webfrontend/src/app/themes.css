@@ -1,0 +1,222 @@
+/* ==================== CORPORATE BLUE (Blue scale) ==================== */
+[data-theme="corporate-blue"] {
+  --bg50:  #e8edf3;
+  --bg100: #b9c8da;
+  --bg200: #97aec9;
+  --bg300: #6888b0;
+  --bg400: #4a71a1;
+  --bg500: #1d4e89;
+  --bg600: #1a477d;
+  --bg700: #153761;
+  --bg800: #102b4b;
+  --bg900: #0c213a;
+
+  --accent-base-50:  var(--bg50);
+  --accent-base-100: var(--bg100);
+  --accent-base-200: var(--bg200);
+  --accent-base-300: var(--bg300);
+  --accent-base-400: var(--bg400);
+  --accent-base-500: var(--bg500);
+  --accent-base-600: var(--bg600);
+  --accent-base-700: var(--bg700);
+  --accent-base-800: var(--bg800);
+  --accent-base-900: var(--bg900);
+
+  --fg-on-bg50:  #1a1a1a;
+  --fg-on-bg100: #1a1a1a;
+  --fg-on-bg200: #1a1a1a;
+  --fg-on-bg300: #ffffff; 
+  --fg-on-bg400: #ffffff;
+  --fg-on-bg500: #ffffff;
+  --fg-on-bg600: #ffffff;
+  --fg-on-bg700: #ffffff;
+  --fg-on-bg800: #ffffff;
+  --fg-on-bg900: #ffffff;
+
+  --placeholder-on-bg400: #ffffff;
+}
+
+/* ==================== MINIMAL GREEN (Green scale) ==================== */
+[data-theme="minimal-green"] {
+  --bg50:  #e8efeb;
+  --bg100: #b7cec0;
+  --bg200: #94b7a2;
+  --bg300: #639677;
+  --bg400: #45815d;
+  --bg500: #166234;
+  --bg600: #14592f;
+  --bg700: #104625;
+  --bg800: #0c361d;
+  --bg900: #092916;
+
+  --accent-base-50:  var(--bg50);
+  --accent-base-100: var(--bg100);
+  --accent-base-200: var(--bg200);
+  --accent-base-300: var(--bg300);
+  --accent-base-400: var(--bg400);
+  --accent-base-500: var(--bg500);
+  --accent-base-600: var(--bg600);
+  --accent-base-700: var(--bg700);
+  --accent-base-800: var(--bg800);
+  --accent-base-900: var(--bg900);
+
+  --fg-on-bg50:  #1a1a1a;
+  --fg-on-bg100: #1a1a1a;
+  --fg-on-bg200: #1a1a1a;
+  --fg-on-bg300: #ffffff;
+  --fg-on-bg400: #ffffff;
+  --fg-on-bg500: #ffffff;
+  --fg-on-bg600: #ffffff;
+  --fg-on-bg700: #ffffff;
+  --fg-on-bg800: #ffffff;
+  --fg-on-bg900: #ffffff;
+
+  --placeholder-on-bg400: #ffffff;
+}
+
+/* ==================== NEUTRAL GREY (Grey scale) ==================== */
+[data-theme="neutral-grey"] {
+  --bg50:  #eaeaeb;
+  --bg100: #bdbfbf;
+  --bg200: #9da0a1;
+  --bg300: #707476;
+  --bg400: #55595b;
+  --bg500: #2a3032;
+  --bg600: #262c2e;
+  --bg700: #1e2224;
+  --bg800: #171a1c;
+  --bg900: #121415;
+
+  --accent-base-50:  var(--bg50);
+  --accent-base-100: var(--bg100);
+  --accent-base-200: var(--bg200);
+  --accent-base-300: var(--bg300);
+  --accent-base-400: var(--bg400);
+  --accent-base-500: var(--bg500);
+  --accent-base-600: var(--bg600);
+  --accent-base-700: var(--bg700);
+  --accent-base-800: var(--bg800);
+  --accent-base-900: var(--bg900);
+
+  --fg-on-bg50:  #1a1a1a;
+  --fg-on-bg100: #1a1a1a;
+  --fg-on-bg200: #1a1a1a;
+  --fg-on-bg300: #ffffff;
+  --fg-on-bg400: #ffffff;
+  --fg-on-bg500: #ffffff;
+  --fg-on-bg600: #ffffff;
+  --fg-on-bg700: #ffffff;
+  --fg-on-bg800: #ffffff;
+  --fg-on-bg900: #ffffff;
+
+  --placeholder-on-bg400: #ffffff;
+}
+
+/* ==================== SLATE (Slate scale) ==================== */
+[data-theme="slate"] {
+  --bg50:  #ebeded;
+  --bg100: #c1c6c8;
+  --bg200: #a3aaae;
+  --bg300: #798489;
+  --bg400: #5f6c72;
+  --bg500: #37474f;
+  --bg600: #324148;
+  --bg700: #273238;
+  --bg800: #1e272b;
+  --bg900: #171e21;
+
+  --accent-base-50:  var(--bg50);
+  --accent-base-100: var(--bg100);
+  --accent-base-200: var(--bg200);
+  --accent-base-300: var(--bg300);
+  --accent-base-400: var(--bg400);
+  --accent-base-500: var(--bg500);
+  --accent-base-600: var(--bg600);
+  --accent-base-700: var(--bg700);
+  --accent-base-800: var(--bg800);
+  --accent-base-900: var(--bg900);
+
+  --fg-on-bg50:  #1a1a1a;
+  --fg-on-bg100: #1a1a1a;
+  --fg-on-bg200: #1a1a1a;
+  --fg-on-bg300: #ffffff;
+  --fg-on-bg400: #ffffff;
+  --fg-on-bg500: #ffffff;
+  --fg-on-bg600: #ffffff;
+  --fg-on-bg700: #ffffff;
+  --fg-on-bg800: #ffffff;
+  --fg-on-bg900: #ffffff;
+
+  --placeholder-on-bg400: #ffffff;
+}
+
+/* ==================== GENERIC THEME UTILITIES ==================== */
+[data-theme] .bg-base-50  { background: var(--bg50);  color: var(--fg-on-bg50);  }
+[data-theme] .bg-base-100 { background: var(--bg100); color: var(--fg-on-bg100); }
+[data-theme] .bg-base-200 { background: var(--bg200); color: var(--fg-on-bg200); }
+[data-theme] .bg-base-300 { background: var(--bg300); color: var(--fg-on-bg300); }
+[data-theme] .bg-base-400 { background: var(--bg400); color: var(--fg-on-bg400); }
+[data-theme] .bg-base-500 { background: var(--bg500); color: var(--fg-on-bg500); }
+[data-theme] .bg-base-600 { background: var(--bg600); color: var(--fg-on-bg600); }
+[data-theme] .bg-base-700 { background: var(--bg700); color: var(--fg-on-bg700); }
+[data-theme] .bg-base-800 { background: var(--bg800); color: var(--fg-on-bg800); }
+[data-theme] .bg-base-900 { background: var(--bg900); color: var(--fg-on-bg900); }
+
+[data-theme] .text-base-50  { color: var(--text50);  }
+[data-theme] .text-base-100 { color: var(--text100); }
+[data-theme] .text-base-200 { color: var(--text200); }
+[data-theme] .text-base-300 { color: var(--text300); }
+[data-theme] .text-base-400 { color: var(--text400); }
+[data-theme] .text-base-500 { color: var(--text500); }
+[data-theme] .text-base-600 { color: var(--text600); }
+[data-theme] .text-base-700 { color: var(--text700); }
+[data-theme] .text-base-800 { color: var(--text800); }
+[data-theme] .text-base-900 { color: var(--text900); }
+
+[data-theme] .border-base-50  { border-color: var(--bg50);  }
+[data-theme] .border-base-100 { border-color: var(--bg100); }
+[data-theme] .border-base-200 { border-color: var(--bg200); }
+[data-theme] .border-base-300 { border-color: var(--bg300); }
+[data-theme] .border-base-400 { border-color: var(--bg400); }
+[data-theme] .border-base-500 { border-color: var(--bg500); }
+[data-theme] .border-base-600 { border-color: var(--bg600); }
+[data-theme] .border-base-700 { border-color: var(--bg700); }
+[data-theme] .border-base-800 { border-color: var(--bg800); }
+[data-theme] .border-base-900 { border-color: var(--bg900); }
+
+[data-theme] .hover\:bg-base-50:hover  { background: var(--bg50) !important;  color: var(--fg-on-bg50); }
+[data-theme] .hover\:bg-base-100:hover { background: var(--bg100) !important; color: var(--fg-on-bg100); }
+[data-theme] .hover\:bg-base-200:hover { background: var(--bg200) !important; color: var(--fg-on-bg200); }
+[data-theme] .hover\:bg-base-300:hover { background: var(--bg300) !important; color: var(--fg-on-bg300); }
+[data-theme] .hover\:bg-base-400:hover { background: var(--bg400) !important; color: var(--fg-on-bg400); }
+[data-theme] .hover\:bg-base-500:hover { background: var(--bg500) !important; color: var(--fg-on-bg500); }
+[data-theme] .hover\:bg-base-600:hover { background: var(--bg600) !important; color: var(--fg-on-bg600); }
+[data-theme] .hover\:bg-base-700:hover { background: var(--bg700) !important; color: var(--fg-on-bg700); }
+[data-theme] .hover\:bg-base-800:hover { background: var(--bg800) !important; color: var(--fg-on-bg800); }
+[data-theme] .hover\:bg-base-900:hover { background: var(--bg900) !important; color: var(--fg-on-bg900); }
+
+[data-theme] .bg-base-400 input::placeholder { color: var(--placeholder-on-bg400, #ffffff); }
+
+[data-theme] .accent-base-50  { accent-color: var(--accent-base-50); }
+[data-theme] .accent-base-100 { accent-color: var(--accent-base-100); }
+[data-theme] .accent-base-200 { accent-color: var(--accent-base-200); }
+[data-theme] .accent-base-300 { accent-color: var(--accent-base-300); }
+[data-theme] .accent-base-400 { accent-color: var(--accent-base-400); }
+[data-theme] .accent-base-500 { accent-color: var(--accent-base-500); }
+[data-theme] .accent-base-600 { accent-color: var(--accent-base-600); }
+[data-theme] .accent-base-700 { accent-color: var(--accent-base-700); }
+[data-theme] .accent-base-800 { accent-color: var(--accent-base-800); }
+[data-theme] .accent-base-900 { accent-color: var(--accent-base-900); }
+
+[data-theme] *::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+  background: transparent !important;
+}
+
+[data-theme] *::-webkit-scrollbar-thumb {
+  border: 0;               
+  min-height: 24px;        
+  border-radius: 999px;
+  background-color: var(--bg300);
+}

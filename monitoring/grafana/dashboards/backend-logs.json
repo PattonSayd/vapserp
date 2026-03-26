@@ -1,0 +1,30 @@
+{
+  "uid": "backend-logs",
+  "title": "Backend Logs",
+  "schemaVersion": 36,
+  "version": 1,
+  "time": { "from": "now-6h", "to": "now" },
+  "timezone": "browser",
+  "panels": [
+    {
+      "type": "logs",
+      "title": "Backend Logs (compose_service=backend)",
+      "gridPos": { "h": 20, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": true,
+        "showCommonLabels": false,
+        "showLabels": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{compose_service=\"backend\"}",
+          "queryType": "range"
+        }
+      ]
+    }
+  ]
+}

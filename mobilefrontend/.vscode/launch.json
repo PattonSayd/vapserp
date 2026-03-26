@@ -1,0 +1,61 @@
+{
+	// Используйте IntelliSense, чтобы узнать о возможных атрибутах.
+	// Наведите указатель мыши, чтобы просмотреть описания существующих атрибутов.
+	// Для получения дополнительной информации посетите: https://go.microsoft.com/fwlink/?linkid=830387
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "vaps_erp (debug dev)",
+			"request": "launch",
+			"type": "dart",
+			"flutterMode": "debug",
+			"args": [
+				"--dart-define-from-file", "env/.env.dev"
+      ]
+		},
+		{
+			"name": "vaps_erp (debug staging)",
+			"request": "launch",
+			"type": "dart",
+			"flutterMode": "debug",
+			"args": [
+				"--dart-define-from-file", "env/.env.staging"
+      ]
+		},
+		{
+			"name": "vaps_erp (debug prod)",
+			"request": "launch",
+			"type": "dart",
+			"flutterMode": "debug",
+			"args": [
+				"--dart-define-from-file", "env/.env.prod"
+      ]
+		},
+		{
+			"name": "vaps_erp (profile)",
+			"request": "launch",
+			"type": "dart",
+			"flutterMode": "profile",
+			"args": [
+				"--dart-define-from-file", "env/.env.staging"
+      ]
+		},
+		{
+			"name": "vaps_erp (release)",
+			"request": "launch",
+			"type": "dart",
+			"flutterMode": "release",
+			"args": [
+				"--dart-define-from-file", "env/.env.prod"
+      ]
+		},
+		{
+      "name": "Flutter: Run Example",
+      "request": "launch",
+      "type": "dart",
+			"flutterMode": "debug",
+      "program": "packages/example/lib/barcode_example/main.dart"
+    }
+
+	]
+}

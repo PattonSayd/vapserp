@@ -1,0 +1,10 @@
+--
+--
+-- ALTER TABLE stocks_main_groups
+--     ADD CONSTRAINT FK_STOCK_MAIN_GROUPS_ON_CREATED_BY FOREIGN KEY (created_by) REFERENCES users (id);
+--
+-- ALTER TABLE areas
+--     ADD CONSTRAINT FK_AREA_ON_CREATED_BY FOREIGN KEY (created_by) REFERENCES users (id);
+--
+-- ALTER TABLE stock_sub_groups
+--     ADD CONSTRAINT FK_STOCK_SUB_GROUP_ON_CREATED_BY FOREIGN KEY (created_by) REFERENCES users (id);

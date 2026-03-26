@@ -1,0 +1,40 @@
+--
+-- CREATE OR REPLACE VIEW stock_movement_documents_view
+-- AS
+-- SELECT
+--             ROW_NUMBER() OVER (ORDER BY stock_movements.smv_document_serial, stock_movements.smv_document_number) AS id,
+--             stock_movements.smv_doc_date,
+--             stock_movements.smv_document_serial,
+--             stock_movements.smv_document_number,
+--             stock_movements.smv_external_document_date,
+--             stock_movements.smv_delivery_date,
+--             stock_movements.smv_external_document_number,
+--             stock_movements.smv_stock_transaction_type,
+--             stock_movements.smv_movement_type,
+--             MAX(customers.name) AS smv_customer_name,  -- Changed from subquery
+--             SUM(stock_movements.smv_quantity) AS total_quantity,
+--             SUM(stock_movements.smv_net_amount) AS total_net_amount,
+--             SUM(stock_movements.smv_discount_amount) AS total_discount_amount,
+--             SUM(stock_movements.smv_promotion_amount) AS total_promotion_amount,
+--             SUM(stock_movements.smv_gift_amount) AS total_gift_amount,
+--             COUNT(stock_movements.smv_product_id) AS product_count
+-- FROM
+--     stock_movements
+--         LEFT JOIN
+--     customers ON customers.id = stock_movements.smv_account_id
+-- GROUP BY
+--     stock_movements.smv_doc_date,
+--     stock_movements.smv_document_serial,
+--     stock_movements.smv_document_number,
+--     stock_movements.smv_external_document_date,
+--     stock_movements.smv_delivery_date,
+--     stock_movements.smv_external_document_number,
+--     stock_movements.smv_stock_transaction_type,
+--     stock_movements.smv_movement_type,
+--     stock_movements.smv_account_id
+-- ORDER BY
+--     stock_movements.smv_document_serial,
+--     stock_movements.smv_document_number ASC;
+--
+-- ALTER TABLE stock_movement_documents_view
+--     OWNER TO postgres;

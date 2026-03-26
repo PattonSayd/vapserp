@@ -1,0 +1,313 @@
+build_deploy_apk:
+  stage: deploy
+  image: ghcr.io/cirruslabs/flutter:stable
+  needs: []
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: on_success
+    - if: $CI_COMMIT_BRANCH == "main"
+      changes:
+        - mobilefrontend/**/*
+      when: on_success
+    - when: manual
+  allow_failure: true
+  before_script:
+    - |
+      set -e
+      mkdir -p ~/.ssh
+      chmod 700 ~/.ssh
+      if [ -n "$DEPLOY_SSH_PRIVATE_KEY" ]; then
+        echo "$DEPLOY_SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+        chmod 600 ~/.ssh/id_rsa
+        # Known hosts relaxed (we also set StrictHostKeyChecking=no below for first-time connect)
+        touch ~/.ssh/known_hosts
+        chmod 644 ~/.ssh/known_hosts
+      fi
+      # CI stability and caching for Gradle/Flutter
+      export GRADLE_USER_HOME="$CI_PROJECT_DIR/mobilefrontend/.gradle"
+      export PUB_CACHE="$CI_PROJECT_DIR/.pub-cache"
+      # Avoid Gradle daemon OOMs / unexpected exits in CI
+      export GRADLE_OPTS="-Dorg.gradle.daemon=false -Dorg.gradle.workers.max=1"
+      export JAVA_TOOL_OPTIONS="-Xmx1g -XX:+HeapDumpOnOutOfMemoryError"
+      # Ensure ssh client and sshpass are available for password-based deploy fallback
+      if ! command -v ssh >/dev/null 2>&1 || ! command -v sshpass >/dev/null 2>&1; then
+        (apt-get update && apt-get install -y openssh-client sshpass curl >/dev/null 2>&1) || true
+      fi
+  script:
+    - cd mobilefrontend
+    - flutter pub get
+    - |
+      # Build with one retry to mitigate transient Gradle daemon crashes
+      set -e
+      if flutter build apk --release --dart-define=FLAVOR=prod --no-pub; then
+        echo "Flutter build succeeded on first attempt";
+      else
+        echo "First build attempt failed; retrying once...";
+        sleep 5;
+        flutter build apk --release --dart-define=FLAVOR=prod --no-pub;
+      fi
+    - cd ..
+    - mkdir -p out && cp mobilefrontend/build/app/outputs/flutter-apk/app-release.apk out/vaps.apk
+    - test -f out/vaps.apk || (echo "vaps.apk missing" && exit 1)
+    - |
+      set -e
+      echo "Uploading APK to VPS..."
+      if [ -n "$DEPLOY_SSH_PRIVATE_KEY" ]; then
+        echo "Using SSH key for deploy"
+        scp -o StrictHostKeyChecking=no out/vaps.apk "$VPS_USER@$VPS_IP:/opt/vaps/apk/vaps.apk.tmp"
+        ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_IP" "set -e; mv /opt/vaps/apk/vaps.apk.tmp /opt/vaps/apk/vaps.apk; chmod 644 /opt/vaps/apk/vaps.apk || true; ls -lh /opt/vaps/apk/; sudo docker network create vaps-net || true; cd /opt/vaps; (sudo docker compose -f docker-compose.yml up -d traefik apk-server || sudo docker-compose -f docker-compose.yml up -d traefik apk-server)"
+      else
+        echo "SSH key not provided; falling back to password auth (sshpass)"
+        if command -v sshpass >/dev/null 2>&1; then
+          sshpass -p "$VPS_PASS" scp -o StrictHostKeyChecking=no out/vaps.apk "$VPS_USER@$VPS_IP:/opt/vaps/apk/vaps.apk.tmp"
+          sshpass -p "$VPS_PASS" ssh -o StrictHostKeyChecking=no "$VPS_USER@$VPS_IP" "set -e; mv /opt/vaps/apk/vaps.apk.tmp /opt/vaps/apk/vaps.apk; chmod 644 /opt/vaps/apk/vaps.apk || true; ls -lh /opt/vaps/apk/; sudo docker network create vaps-net || true; cd /opt/vaps; (sudo docker compose -f docker-compose.yml up -d traefik apk-server || sudo docker-compose -f docker-compose.yml up -d traefik apk-server)"
+        else
+          echo "sshpass not available and DEPLOY_SSH_PRIVATE_KEY is empty. Please set DEPLOY_SSH_PRIVATE_KEY CI variable or preinstall sshpass in the image." >&2
+          exit 1
+        fi
+      fi
+    - |
+      # Verify that the file is publicly downloadable (fail fast if not)
+      # Use --resolve to bypass CI DNS issues and still validate TLS/SNI
+      set -e
+      echo "Verifying public download (android.vaps.uk root)..."
+      ATTEMPTS=5; SLEEP=3; OK=0
+      for i in $(seq 1 $ATTEMPTS); do
+        if curl -k -f -L --max-time 15 --resolve android.vaps.uk:443:${VPS_IP} -o /dev/null https://android.vaps.uk/; then
+          OK=1; break; fi; echo "Attempt $i failed; retrying in ${SLEEP}s..."; sleep $SLEEP;
+      done
+      if [ "$OK" -ne 1 ]; then
+        echo "ERROR: Root URL not downloadable https://android.vaps.uk/" >&2
+        echo "Diagnostics:" >&2
+        echo "- HEAD android.vaps.uk (with --resolve, -k):" >&2; (curl -k -I --max-time 10 --resolve android.vaps.uk:443:${VPS_IP} https://android.vaps.uk/ || true) >&2
+        exit 1
+      fi
+  artifacts:
+    paths:
+      - out/vaps.apk
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-apk"
+    paths:
+      - mobilefrontend/.gradle
+      - .pub-cache
+
+stages:
+  - test
+  - integration
+  - build
+  - deploy
+
+
+
+
+# Full pipeline (tests, build, deploy) - can still run only deploy with CI_CONFIG_PATH=.gitlab-deploy.yml
+
+
+# Unit & build tests
+
+test_backend:
+  stage: test
+  image: eclipse-temurin:21-jdk
+  script:
+    - cd backend
+    - ./gradlew clean test
+  artifacts:
+    reports:
+      junit: backend/build/test-results/test/*.xml
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-backend"
+    paths:
+      - backend/.gradle
+
+test_webfrontend:
+  stage: test
+  image: node:20
+  script:
+    - cd webfrontend
+    - npm ci --prefer-offline
+    - npm run build
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-frontend"
+    paths:
+      - webfrontend/.npm
+
+test_superadminfrontend:
+  stage: test
+  image: node:20
+  script:
+    - cd superadminfrontend
+    - npm ci --prefer-offline
+    - npm run build
+  cache:
+    key: "$CI_COMMIT_REF_SLUG-superadmin-frontend"
+    paths:
+      - superadminfrontend/.npm
+
+# Integration test
+
+integration_test_backend:
+  stage: integration
+  needs: ["test_backend"]
+  image: eclipse-temurin:21-jdk
+  variables:
+    SPRING_PROFILES_ACTIVE: test
+  script:
+    - cd backend
+    - ./gradlew clean build -x test
+    - |
+      # ensure curl is available (Debian-based image)
+      apt-get update && apt-get install -y curl >/dev/null 2>&1 || true
+    - nohup ./gradlew bootRun --args='--spring.profiles.active=test' > app.log 2>&1 &
+    - APP_PID=$!
+    - |
+      echo "Waiting for application to start..."
+      TIMEOUT=300
+      START_TIME=$(date +%s)
+      while true; do
+        if ! kill -0 $APP_PID 2>/dev/null; then
+          echo "Application process died unexpectedly!"; cat app.log; exit 1; fi
+        if curl -f -s --connect-timeout 2 --max-time 5 http://localhost:8080/actuator/health >/dev/null 2>&1; then
+          echo "Application is ready and healthy!"; kill $APP_PID; break; fi
+        CURRENT_TIME=$(date +%s); ELAPSED=$((CURRENT_TIME - START_TIME));
+        if [ $ELAPSED -gt $TIMEOUT ]; then
+          echo "Timeout reached after $TIMEOUT seconds"; kill $APP_PID 2>/dev/null || true; cat app.log; exit 1; fi
+        sleep 2; done
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - backend/.gradle
+
+# build_mobile_apk merged into build_nginx_with_apk
+
+# Build Docker images
+
+build_images:
+  stage: build
+  needs: ["test_backend", "test_webfrontend", "test_superadminfrontend", "integration_test_backend"]
+  image: docker:27
+  before_script:
+    - export DOCKER_HOST=
+    - export DOCKER_TLS_CERTDIR=
+    # Direct IP push (HTTP) to registry on 188.245.93.237:5050
+    # Runner's Docker daemon is already configured with insecure-registries.
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "http://188.245.93.237:5050"
+  script:
+    # Build and push backend image (direct IP/HTTP)
+    - export REPO_PREFIX="188.245.93.237:5050/$CI_PROJECT_PATH"
+    - docker build -t $REPO_PREFIX/backend:$CI_COMMIT_SHA -t $REPO_PREFIX/backend:latest ./backend
+    - docker push $REPO_PREFIX/backend:$CI_COMMIT_SHA
+    - docker push $REPO_PREFIX/backend:latest
+    # Build and push frontend image
+    - docker build -t $REPO_PREFIX/frontend:$CI_COMMIT_SHA -t $REPO_PREFIX/frontend:latest ./webfrontend
+    - docker push $REPO_PREFIX/frontend:$CI_COMMIT_SHA
+    - docker push $REPO_PREFIX/frontend:latest
+    # Build and push superadmin frontend image
+    - docker build -t $REPO_PREFIX/superadminfrontend:$CI_COMMIT_SHA -t $REPO_PREFIX/superadminfrontend:latest ./superadminfrontend
+    - docker push $REPO_PREFIX/superadminfrontend:$CI_COMMIT_SHA
+    - docker push $REPO_PREFIX/superadminfrontend:latest
+  only:
+    - main
+
+# Stand-alone deploy job still below; can be triggered alone or after build
+
+
+
+deploy_production:
+  stage: deploy
+  needs: ["build_images"]
+  only:
+    - main
+  image: docker:27
+  before_script: []
+  script: |
+    set -e
+    # ensure docker CLI targets host unix socket, not any inherited DinD env
+    export DOCKER_HOST=
+    export DOCKER_TLS_CERTDIR=
+    echo "STEP: On VPS via Docker executor (using host docker.sock)"
+    echo "STEP: Docker registry login"
+    echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+
+    echo "STEP: Ensure /opt/vaps exists on host and is up-to-date"
+    docker run --rm \
+      -e CI_JOB_TOKEN \
+      -e CI_SERVER_HOST \
+      -e CI_PROJECT_PATH \
+      -v /opt/vaps:/opt/vaps \
+      -w /opt/vaps \
+      --entrypoint sh \
+      alpine/git:latest \
+      -lc '
+        set -e
+        mkdir -p /opt/vaps
+        cd /opt/vaps
+        # allow Git operations in mounted host path owned by a different user
+        git config --global --add safe.directory /opt/vaps
+        if [ -d .git ]; then
+          echo "- Existing git repo detected. Fetching main...";
+          # ensure remote URL is set correctly (idempotent)
+          git remote set-url origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" 2>/dev/null || \
+            git remote add origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git";
+          git fetch origin main;
+          git reset --hard FETCH_HEAD;
+        else
+          echo "- Initializing repo in-place and fetching main...";
+          git init;
+          git remote add origin "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git";
+          git fetch origin main;
+          git reset --hard FETCH_HEAD;
+        fi'
+
+    echo "STEP: Verify SSL files on host and set secure permissions"
+    docker run --rm \
+      -v /opt/vaps/ssl:/ssl \
+      alpine:3.20 sh -lc '
+        set -e; 
+        test -f /ssl/certificate.crt && test -f /ssl/private.key || { echo "Missing /opt/vaps/ssl/certificate.crt or /opt/vaps/ssl/private.key" >&2; exit 1; };
+        chown 0:0 /ssl/certificate.crt /ssl/private.key || true;
+        chmod 644 /ssl/certificate.crt;
+        chmod 600 /ssl/private.key;
+        echo "SSL files are present with secure permissions";
+      '
+
+    echo "STEP: Ensure external docker network vaps-net exists"
+    docker run --rm \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      docker:27 sh -lc 'docker network create vaps-net || true'
+
+    echo "STEP: Compose down -v (stop stack and remove volumes)"
+    docker run --rm \
+      -e CI_REGISTRY \
+      -e CI_REGISTRY_USER \
+      -e CI_REGISTRY_PASSWORD \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      -v /opt/vaps:/opt/vaps \
+      -w /opt/vaps \
+      docker:27 \
+      sh -lc 'echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY" && docker compose down -v || true'
+
+    echo "STEP: Compose pull"
+    docker run --rm \
+      -e CI_REGISTRY \
+      -e CI_REGISTRY_USER \
+      -e CI_REGISTRY_PASSWORD \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      -v /opt/vaps:/opt/vaps \
+      -w /opt/vaps \
+      docker:27 \
+      sh -lc 'echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY" && docker compose pull'
+
+    echo "STEP: Compose up -d"
+    docker run --rm \
+      -e CI_REGISTRY \
+      -e CI_REGISTRY_USER \
+      -e CI_REGISTRY_PASSWORD \
+      -e BREVO_API_KEY \
+      -v /var/run/docker.sock:/var/run/docker.sock \
+      -v /opt/vaps:/opt/vaps \
+      -w /opt/vaps \
+      docker:27 \
+      sh -lc 'echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY" && docker compose up -d'
+
+    echo "STEP: Prune dangling images"
+    docker image prune -f

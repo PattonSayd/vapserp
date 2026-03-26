@@ -1,0 +1,277 @@
+/* ==================== MINIMAL BLUE (Blue/Mauve scale) ==================== */
+[data-theme="minimal-blue"] {
+  /* --- Background/Color Variables --- */
+  --bg50: #f2f5fc;
+  --bg100: #e7eef9;
+  --bg200: #d6e2f6;
+  --bg300: #bbd2f2;
+  --bg400: #5785db;
+  --bg500: #0052cc;
+  --bg600: #004abc;
+  --bg700: #003b99;
+  --bg800: #002b73;
+  --bg900: #001c4d;
+
+  /* --- Text Variables --- */
+  --text50: var(--bg50);
+  --text100: var(--bg100);
+  --text200: var(--bg200);
+  --text300: var(--bg300);
+  --text400: var(--bg400);
+  --text500: var(--bg500);
+  --text600: var(--bg600);
+  --text700: var(--bg700);
+  --text800: var(--bg800);
+  --text900: var(--bg900);
+
+  /* --- Foreground on Background Variables --- */
+  --fg-on-bg50: #1a1a1a;
+  --fg-on-bg100: #1a1a1a;
+  --fg-on-bg200: #1a1a1a;
+  --fg-on-bg300: #ffffff;
+  --fg-on-bg400: #ffffff;
+  --fg-on-bg500: #ffffff;
+  --fg-on-bg600: #ffffff;
+  --fg-on-bg700: #ffffff;
+  --fg-on-bg800: #ffffff;
+  --fg-on-bg900: #ffffff;
+
+  --accent-base-50: var(--bg50);
+  --accent-base-100: var(--bg100);
+  --accent-base-200: var(--bg200);
+  --accent-base-300: var(--bg300);
+  --accent-base-400: var(--bg400);
+  --accent-base-500: var(--bg500);
+  --accent-base-600: var(--bg600);
+  --accent-base-700: var(--bg700);
+  --accent-base-800: var(--bg800);
+  --accent-base-900: var(--bg900);
+
+  --placeholder-on-bg400: #ffffff;
+}
+
+/* ==================== GENERIC THEME UTILITIES ==================== */
+[data-theme="minimal-blue"] .bg-base-50 {
+  background: var(--bg50);
+  color: var(--fg-on-bg50);
+}
+[data-theme="minimal-blue"] .bg-base-100 {
+  background: var(--bg100);
+  color: var(--fg-on-bg100);
+}
+[data-theme="minimal-blue"] .bg-base-200 {
+  background: var(--bg200);
+  color: var(--fg-on-bg200);
+}
+[data-theme="minimal-blue"] .bg-base-300 {
+  background: var(--bg300);
+  color: var(--fg-on-bg300);
+}
+[data-theme="minimal-blue"] .bg-base-400 {
+  background: var(--bg400);
+  color: var(--fg-on-bg400);
+}
+[data-theme="minimal-blue"] .bg-base-500 {
+  background: var(--bg500);
+  color: var(--fg-on-bg500);
+}
+[data-theme="minimal-blue"] .bg-base-600 {
+  background: var(--bg600);
+  color: var(--fg-on-bg600);
+}
+[data-theme="minimal-blue"] .bg-base-700 {
+  background: var(--bg700);
+  color: var(--fg-on-bg700);
+}
+[data-theme="minimal-blue"] .bg-base-800 {
+  background: var(--bg800);
+  color: var(--fg-on-bg800);
+}
+[data-theme="minimal-blue"] .bg-base-900 {
+  background: var(--bg900);
+  color: var(--fg-on-bg900);
+}
+
+[data-theme="minimal-blue"] .text-base-50 {
+  color: var(--text50);
+}
+[data-theme="minimal-blue"] .text-base-100 {
+  color: var(--text100);
+}
+[data-theme="minimal-blue"] .text-base-200 {
+  color: var(--text200);
+}
+[data-theme="minimal-blue"] .text-base-300 {
+  color: var(--text300);
+}
+[data-theme="minimal-blue"] .text-base-400 {
+  color: var(--text400);
+}
+[data-theme="minimal-blue"] .text-base-500 {
+  color: var(--text500);
+}
+[data-theme="minimal-blue"] .text-base-600 {
+  color: var(--text600);
+}
+[data-theme="minimal-blue"] .text-base-700 {
+  color: var(--text700);
+}
+[data-theme="minimal-blue"] .text-base-800 {
+  color: var(--text800);
+}
+[data-theme="minimal-blue"] .text-base-900 {
+  color: var(--text900);
+}
+
+[data-theme="minimal-blue"] .border-base-50 {
+  border-color: var(--bg50);
+}
+[data-theme="minimal-blue"] .border-base-100 {
+  border-color: var(--bg100);
+}
+[data-theme="minimal-blue"] .border-base-200 {
+  border-color: var(--bg200);
+}
+[data-theme="minimal-blue"] .border-base-300 {
+  border-color: var(--bg300);
+}
+[data-theme="minimal-blue"] .border-base-400 {
+  border-color: var(--bg400);
+}
+[data-theme="minimal-blue"] .border-base-500 {
+  border-color: var(--bg500);
+}
+[data-theme="minimal-blue"] .border-base-600 {
+  border-color: var(--bg600);
+}
+[data-theme="minimal-blue"] .border-base-700 {
+  border-color: var(--bg700);
+}
+[data-theme="minimal-blue"] .border-base-800 {
+  border-color: var(--bg800);
+}
+[data-theme="minimal-blue"] .border-base-900 {
+  border-color: var(--bg900);
+}
+
+[data-theme="minimal-blue"] .hover\:bg-base-50:hover {
+  background: var(--bg50) !important;
+  color: var(--fg-on-bg50);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-100:hover {
+  background: var(--bg100) !important;
+  color: var(--fg-on-bg100);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-200:hover {
+  background: var(--bg200) !important;
+  color: var(--fg-on-bg200);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-300:hover {
+  background: var(--bg300) !important;
+  color: var(--fg-on-bg300);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-400:hover {
+  background: var(--bg400) !important;
+  color: var(--fg-on-bg400);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-500:hover {
+  background: var(--bg500) !important;
+  color: var(--fg-on-bg500);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-600:hover {
+  background: var(--bg600) !important;
+  color: var(--fg-on-bg600);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-700:hover {
+  background: var(--bg700) !important;
+  color: var(--fg-on-bg700);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-800:hover {
+  background: var(--bg800) !important;
+  color: var(--fg-on-bg800);
+}
+[data-theme="minimal-blue"] .hover\:bg-base-900:hover {
+  background: var(--bg900) !important;
+  color: var(--fg-on-bg900);
+}
+
+/* --- ДОБАВЛЕННЫЙ БЛОК: HOVER TEXT UTILITIES --- */
+[data-theme="minimal-blue"] .hover\:text-base-50:hover {
+  color: var(--text50) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-100:hover {
+  color: var(--text100) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-200:hover {
+  color: var(--text200) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-300:hover {
+  color: var(--text300) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-400:hover {
+  color: var(--text400) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-500:hover {
+  color: var(--text500) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-600:hover {
+  color: var(--text600) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-700:hover {
+  color: var(--text700) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-800:hover {
+  color: var(--text800) !important;
+}
+[data-theme="minimal-blue"] .hover\:text-base-900:hover {
+  color: var(--text900) !important;
+}
+/* ----------------------------------------------- */
+
+[data-theme="minimal-blue"] .bg-base-400 input::placeholder {
+  color: var(--placeholder-on-bg400, #ffffff);
+}
+
+[data-theme="minimal-blue"] .accent-base-50 {
+  accent-color: var(--accent-base-50);
+}
+[data-theme="minimal-blue"] .accent-base-100 {
+  accent-color: var(--accent-base-100);
+}
+[data-theme="minimal-blue"] .accent-base-200 {
+  accent-color: var(--accent-base-200);
+}
+[data-theme="minimal-blue"] .accent-base-300 {
+  accent-color: var(--accent-base-300);
+}
+[data-theme="minimal-blue"] .accent-base-400 {
+  accent-color: var(--accent-base-400);
+}
+[data-theme="minimal-blue"] .accent-base-500 {
+  accent-color: var(--accent-base-500);
+}
+[data-theme="minimal-blue"] .accent-base-600 {
+  accent-color: var(--accent-base-600);
+}
+[data-theme="minimal-blue"] .accent-base-700 {
+  accent-color: var(--accent-base-700);
+}
+[data-theme="minimal-blue"] .accent-base-800 {
+  accent-color: var(--accent-base-800);
+}
+[data-theme="minimal-blue"] .accent-base-900 {
+  accent-color: var(--accent-base-900);
+}
+
+[data-theme="minimal-blue"] *::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+  background: transparent !important;
+}
+
+[data-theme="minimal-blue"] *::-webkit-scrollbar-thumb {
+  border: 0;
+  min-height: 24px;
+  border-radius: 999px;
+  background-color: var(--bg300);
+}

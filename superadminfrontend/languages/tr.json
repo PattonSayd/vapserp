@@ -1,0 +1,17 @@
+{
+  "loginPage": {
+    "login": "Giriş Yap",
+    "loading": "yükleniyor...",
+    "remember": "Beni Hatırla",
+    "register": "Şirket Oluştur",
+    "noAccount": "Hesabınız yok mu?",
+    "enterEmail": "Email adresinizi girin",
+    "enterPassword": "Şifrenizi girin",
+    "forgotPassword": "Şifrenizi mi unuttunuz?",
+    "loginError": "Kullanıcı adı veya şifre yanlış."
+  },
+  "responsiveBlocker": {
+    "title": "Bu platform mobil cihazlarda kullanılamaz",
+    "description": "Lütfen en iyi deneyim için platformu bilgisayar veya tablet üzerinden kullanın."
+  }
+}

@@ -1,0 +1,1 @@
+export interface AllEmployee extends Record<string, unknown> { id: string; name: string; page?: number };
